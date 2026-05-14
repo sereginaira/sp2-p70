@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>English Quest: Flip Cards · Memory · Tic-Tac-Toe | Phonics & Sentences</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none; /* better tapping, but text select ok */
+    }
+
+    body {
+      background: linear-gradient(145deg, #f6f9fc 0%, #eef2f5 100%);
+      font-family: 'Segoe UI', 'Poppins', 'Roboto', system-ui, sans-serif;
+      margin: 0;
+      padding: 20px;
+      color: #1a2c3e;
+    }
+
+    h1 {
+      text-align: center;
+      font-weight: 700;
+      font-size: 2rem;
+      margin: 0 0 0.25rem 0;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #1e5f7a, #2a9d8f);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .sub {
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: 500;
+      color: #2c6e6b;
+    }
+
+    /* GAME TABS / SECTIONS */
+    .games-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+      justify-content: center;
+    }
+
+    .game-panel {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(2px);
+      border-radius: 2rem;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+      padding: 1.2rem;
+      width: 100%;
+      max-width: 550px;
+      transition: 0.2s;
+      border: 1px solid rgba(255,255,240,0.6);
+    }
+
+    .wide-panel {
+      max-width: 780px;
+    }
+
+    .panel-title {
+      font-size: 1.7rem;
+      font-weight: bold;
+      border-left: 8px solid #f4a261;
+      padding-left: 18px;
+      margin-top: 0;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      background: #2c3e50;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 60px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.85rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    button.primary {
+      background: #e76f51;
+    }
+
+    button.primary:hover {
+      background: #e25822;
+      transform: scale(0.97);
+    }
+
+    button:hover {
+      background: #1e4f6e;
+      transform: translateY(-2px);
+    }
+
+    /* FLIP CARD STYLES */
+    .flashcard-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .flip-card {
+      background-color: transparent;
+      width: 280px;
+      height: 280px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.5s;
+      transform-style: preserve-3d;
+      border-radius: 32px;
+      box-shadow: 0 12px 25px -8px rgba(0,0,0,0.3);
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 1rem;
+      background: white;
+      font-weight: bold;
+      font-size: 1.6rem;
+      word-break: break-word;
+      box-shadow: inset 0 0 0 2px rgba(255,255,200,0.8);
+    }
+
+    .flip-card-front {
+      background: linear-gradient(135deg, #ffe6c7, #ffd9b5);
+      color: #a65d2a;
+      border: 2px solid #f4a261;
+    }
+
+    .flip-card-back {
+      background: linear-gradient(135deg, #d9e2e8, #cbdbe2);
+      color: #1f5068;
+      transform: rotateY(180deg);
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+
+    .speaker-btn {
+      background: #e9c46a;
+      border: none;
+      font-size: 1.6rem;
+      padding: 8px 16px;
+      border-radius: 40px;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: 0.1s;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 20px;
+    }
+
+    /* MEMORY GRID */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(95px, 105px));
+      justify-content: center;
+      gap: 12px;
+      margin-top: 20px;
+      max-height: 550px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .memory-card {
+      background: #ffecd6;
+      height: 110px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: bold;
+      font-size: 0.85rem;
+      padding: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 6px 0 #b68b40;
+      transform: translateY(-2px);
+      word-break: break-word;
+      color: #593c1c;
+      position: relative;
+    }
+
+    .memory-card.matched {
+      background: #a7c5bd;
+      box-shadow: 0 2px 0 #5e7b6e;
+      transform: translateY(2px);
+      opacity: 0.6;
+      cursor: default;
+      filter: grayscale(0.1);
+      text-decoration: line-through;
+    }
+
+    .memory-card.flipped {
+      background: #fee6b0;
+      border: 2px solid #f4a261;
+      transform: scale(0.98);
+    }
+
+    /* tic tac toe */
+    .ttt-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      background: #2c3e5022;
+      padding: 16px;
+      border-radius: 28px;
+      margin-bottom: 20px;
+    }
+
+    .ttt-cell {
+      background: #fdf6e3;
+      border-radius: 24px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.95rem;
+      text-align: center;
+      padding: 8px;
+      cursor: pointer;
+      transition: 0.1s linear;
+      box-shadow: 0 8px 0 #bc9a6c;
+      word-break: break-word;
+      color: #3d2b1a;
+    }
+
+    .ttt-cell.X {
+      background: #cfe6e0;
+      position: relative;
+      box-shadow: 0 3px 0 #6f9e8f;
+    }
+
+    .ttt-cell.O {
+      background: #f5cfb6;
+      box-shadow: 0 3px 0 #ca985f;
+    }
+
+    .ttt-cell.disabled {
+      cursor: default;
+      opacity: 0.9;
+    }
+
+    .winner-message {
+      font-weight: bold;
+      background: #2a9d8f;
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 30px;
+      color: white;
+    }
+
+    hr {
+      margin: 1rem 0;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      font-size: 0.8rem;
+      color: #4a5e6e;
+    }
+
+    @media (max-width: 680px) {
+      .flip-card {
+        width: 220px;
+        height: 220px;
+      }
+      .memory-card {
+        font-size: 0.7rem;
+        height: 90px;
+      }
+      .ttt-cell {
+        font-size: 0.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<h1>📖 WORD ADVENTURE</h1>
+<div class="sub">🔊 listen · flip · match · play tic-tac-toe</div>
+
+<div class="games-container">
+  <!-- FLIPPING CARDS (flashcards) with ALL vocabulary -->
+  <div class="game-panel wide-panel">
+    <div class="panel-title">
+      🔄 FLIPPING CARDS
+      <div class="btn-group">
+        <button id="prevCardBtn" class="primary">◀ PREV</button>
+        <button id="nextCardBtn" class="primary">NEXT ▶</button>
+      </div>
+    </div>
+    <div class="flashcard-area">
+      <div class="flip-card" id="flipCard">
+        <div class="flip-card-inner">
+          <div class="flip-card-front" id="cardFront">✨ tap to flip</div>
+          <div class="flip-card-back" id="cardBack">🔊 listen & learn</div>
+        </div>
+      </div>
+      <button class="speaker-btn" id="speakCardBtn">🔊 PRONOUNCE</button>
+      <div style="font-size:0.85rem; background:#eef0f2; padding:6px 14px; border-radius:28px;">
+        📍 <span id="cardCounter">0</span> / <span id="totalCardsCount">0</span>
+      </div>
+      <div style="font-size: 0.75rem; color:#2c6e6b;">✨ click card to flip, listen and learn!</div>
+    </div>
+  </div>
+
+  <!-- MEMORY MATCHING GAME (all words + sentences appear as pairs, FULL SET) -->
+  <div class="game-panel wide-panel">
+    <div class="panel-title">
+      🧠 MEMORY MATCH
+      <button id="resetMemoryBtn" class="primary">🔁 SHUFFLE & RESET</button>
+    </div>
+    <div id="memoryGrid" class="memory-grid"></div>
+    <div style="margin-top: 12px; text-align: center; font-weight: 500;" id="memoryStatus">✨ match all pairs! every word + sentence appears twice.</div>
+  </div>
+
+  <!-- TIC TAC TOE with random words from MASTER set (9 unique words per game) -->
+  <div class="game-panel">
+    <div class="panel-title">
+      ⭕ TIC TAC TOE ❌
+      <button id="newTicTacBtn" class="primary">🎲 NEW WORDS</button>
+    </div>
+    <div id="tttBoard" class="ttt-board"></div>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+      <button id="resetTttGameBtn">🔄 RESET GAME</button>
+      <div id="tttWinnerMsg" class="winner-message"> click a word </div>
+    </div>
+    <div style="font-size: 0.7rem; margin-top: 10px;">🎧 click any cell → hear pronunciation. new game picks fresh words from master list!</div>
+  </div>
+</div>
+<footer>✅ All 45 words & sentences from lists + Pete's story + puppy phrases — every card is voiced in English.</footer>
+
+<script>
+  // -------------------------- MASTER VOCABULARY (all words + sentences) --------------------------
+  const MASTER_TERMS = [
+    // /ju:/ group
+    "pupil", "cute", "computer", "use", "student", "music",
+    // /i:/ group (nut, but, drum ...)
+    "nut", "but", "drum", "sun", "fun", "run", "bus", "cup", "jump", "puppy", "rubber", "Russia",
+    // second /i:/ long vowel set
+    "bee", "tree", "feet", "deep", "feel", "sweets", "green", "queen", "eat", "meat", "team", "read", "jeans", "peas", "please",
+    // computer sentences (split meaningful)
+    "the computer on the computer", "play on the computer", "I like to play on the computer",
+    // puppy /a/ phrases
+    "a puppy", "a funny puppy", "run, funny puppy", "Run home, funny puppy",
+    // Pete's story
+    "My name is Pete.", "I am nine.", "I have got a dog.", "My dog is funny.", "He likes bones and sweets."
+  ];
+
+  // Validate unique count: 6+12+15+3+4+5 = 45
+  console.log("Total unique items:", MASTER_TERMS.length);
+
+  // ----- Helper: Speech -----
+  function speakText(text) {
+    if (!window.speechSynthesis) {
+      alert("Sorry, your browser does not support speech synthesis.");
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = 0.9;
+    utterance.pitch = 1.0;
+    window.speechSynthesis.cancel(); // avoid overlapping
+    window.speechSynthesis.speak(utterance);
+  }
+
+  // ---------- FLIPPING CARDS SECTION (uses all MASTER_TERMS) ----------
+  let currentCardIndex = 0;
+  const flipCardDiv = document.getElementById("flipCard");
+  const cardFront = document.getElementById("cardFront");
+  const cardBack = document.getElementById("cardBack");
+  const prevBtn = document.getElementById("prevCardBtn");
+  const nextBtn = document.getElementById("nextCardBtn");
+  const speakCardBtn = document.getElementById("speakCardBtn");
+  const cardCounterSpan = document.getElementById("cardCounter");
+  const totalCardsSpan = document.getElementById("totalCardsCount");
+
+  function updateFlipCard() {
+    const term = MASTER_TERMS[currentCardIndex];
+    cardFront.innerText = term;
+    cardBack.innerText = `🔊 ${term} ✨\ntap to flip again`;
+    cardCounterSpan.innerText = currentCardIndex + 1;
+    // reset flip state (show front)
+    flipCardDiv.classList.remove("flipped");
+  }
+
+  function nextCard() {
+    currentCardIndex = (currentCardIndex + 1) % MASTER_TERMS.length;
+    updateFlipCard();
+  }
+
+  function prevCard() {
+    currentCardIndex = (currentCardIndex - 1 + MASTER_TERMS.length) % MASTER_TERMS.length;
+    updateFlipCard();
+  }
+
+  flipCardDiv.addEventListener("click", () => {
+    flipCardDiv.classList.toggle("flipped");
+  });
+
+  speakCardBtn.addEventListener("click", () => {
+    speakText(MASTER_TERMS[currentCardIndex]);
+  });
+
+  prevBtn.addEventListener("click", prevCard);
+  nextBtn.addEventListener("click", nextCard);
+
+  totalCardsSpan.innerText = MASTER_TERMS.length;
+  updateFlipCard();
+
+  // ---------- MEMORY MATCH (full pairs: each term appears twice) ----------
+  let memoryCards = [];      // array of objects { id, term, matched, flipped, element, cardId }
+  let memoryCardElements = [];
+  let lockBoard = false;
+  let firstCard = null, secondCard = null;
+  let matchedPairsCount = 0;
+  const totalPairs = MASTER_TERMS.length;   // 45 pairs = 90 cards
+  const memoryGrid = document.getElementById("memoryGrid");
+  const memoryStatusDiv = document.getElementById("memoryStatus");
+
+  function buildMemoryDeck() {
+    // create pairs: each term appears twice
+    let deck = [];
+    MASTER_TERMS.forEach((term, idx) => {
+      deck.push({ id: idx * 2, term: term, matched: false, flipped: false, uniquePairId: idx });
+      deck.push({ id: idx * 2 + 1, term: term, matched: false, flipped: false, uniquePairId: idx });
+    });
+    // Fisher-Yates shuffle
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    // assign element later
+    return deck;
+  }
+
+  function renderMemoryBoard() {
+    memoryGrid.innerHTML = "";
+    memoryCardElements = [];
+    memoryCards.forEach((card, idx) => {
+      const cardDiv = document.createElement("div");
+      cardDiv.className = "memory-card";
+      if (card.matched) cardDiv.classList.add("matched");
+      if (card.flipped && !card.matched) cardDiv.classList.add("flipped");
+      cardDiv.innerText = (card.flipped || card.matched) ? card.term : "❓";
+      cardDiv.dataset.index = idx;
+      cardDiv.addEventListener("click", () => onMemoryCardClick(idx));
+      memoryGrid.appendChild(cardDiv);
+      card.element = cardDiv;
+      card.index = idx;
+      memoryCardElements.push(cardDiv);
+    });
+    updateMemoryStatusText();
+  }
+
+  function updateMemoryStatusText() {
+    const matched = memoryCards.filter(c => c.matched).length / 2;
+    memoryStatusDiv.innerText = `✅ Matched ${matched} / ${totalPairs} pairs. Hear words when you flip! 🎧`;
+    if (matched === totalPairs) {
+      memoryStatusDiv.innerText = "🎉 PERFECT! You matched ALL 45 pairs! 🎉 ALL WORDS & SENTENCES MASTERED!";
+    }
+  }
+
+  function resetMemoryGame() {
+    if (lockBoard) return;
+    // reset any pending timers
+    if (window.memoryTimeout) clearTimeout(window.memoryTimeout);
+    lockBoard = false;
+    firstCard = null;
+    secondCard = null;
+    const newDeck = buildMemoryDeck();
+    memoryCards = newDeck;
+    matchedPairsCount = 0;
+    renderMemoryBoard();
+  }
+
+  function onMemoryCardClick(clickedIdx) {
+    if (lockBoard) return;
+    const card = memoryCards[clickedIdx];
+    if (card.matched) return;
+    if (card.flipped) return;  // already flipped
+    if (firstCard && secondCard) return;
+
+    // speak term when clicked
+    speakText(card.term);
+
+    // flip current card
+    card.flipped = true;
+    renderMemoryBoard();
+
+    if (!firstCard) {
+      firstCard = card;
+    } else if (!secondCard && firstCard && firstCard.index !== card.index) {
+      secondCard = card;
+      lockBoard = true;
+      // check match
+      if (firstCard.term === secondCard.term) {
+        // matched
+        firstCard.matched = true;
+        secondCard.matched = true;
+        firstCard.flipped = false;
+        secondCard.flipped = false;
+        firstCard = null;
+        secondCard = null;
+        lockBoard = false;
+        renderMemoryBoard();
+        updateMemoryStatusText();
+      } else {
+        // no match: flip back after delay
+        window.memoryTimeout = setTimeout(() => {
+          firstCard.flipped = false;
+          secondCard.flipped = false;
+          renderMemoryBoard();
+          firstCard = null;
+          secondCard = null;
+          lockBoard = false;
+          clearTimeout(window.memoryTimeout);
+        }, 800);
+      }
+    }
+  }
+
+  // initialize memory
+  memoryCards = buildMemoryDeck();
+  renderMemoryBoard();
+  document.getElementById("resetMemoryBtn").addEventListener("click", () => {
+    if (window.memoryTimeout) clearTimeout(window.memoryTimeout);
+    lockBoard = false;
+    firstCard = null;
+    secondCard = null;
+    resetMemoryGame();
+  });
+
+  // ---------- TIC TAC TOE with random selection from master vocabulary (9 unique per game) ----------
+  let tttBoardState = Array(9).fill(null); // stores { word, playerMark } or null
+  let currentPlayer = "X"; // X always starts
+  let gameActive = true;
+  let currentWords = []; // stores 9 unique words for current grid
+
+  function getRandomUniqueWords(count) {
+    if (count > MASTER_TERMS.length) count = MASTER_TERMS.length;
+    const shuffledAll = [...MASTER_TERMS];
+    for (let i = shuffledAll.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledAll[i], shuffledAll[j]] = [shuffledAll[j], shuffledAll[i]];
+    }
+    return shuffledAll.slice(0, count);
+  }
+
+  function initTicTacBoard() {
+    currentWords = getRandomUniqueWords(9);
+    tttBoardState = Array(9).fill(null);
+    currentPlayer = "X";
+    gameActive = true;
+    document.getElementById("tttWinnerMsg").innerHTML = "🎲 X goes first · click any word!";
+    renderTicTacToe();
+  }
+
+  function renderTicTacToe() {
+    const boardContainer = document.getElementById("tttBoard");
+    boardContainer.innerHTML = "";
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement("div");
+      cell.className = "ttt-cell";
+      const cellData = tttBoardState[i];
+      let displayWord = currentWords[i];
+      if (cellData) {
+        displayWord = cellData.word;
+        cell.classList.add(cellData.playerMark);
+      }
+      cell.innerText = displayWord;
+      if (!gameActive || cellData !== null) {
+        cell.classList.add("disabled");
+      } else {
+        cell.classList.remove("disabled");
+      }
+      cell.addEventListener("click", (function(idx) {
+        return function() { onTicTacCellClick(idx); };
+      })(i));
+      boardContainer.appendChild(cell);
+    }
+  }
+
+  function onTicTacCellClick(index) {
+    if (!gameActive) return;
+    if (tttBoardState[index] !== null) return;
+    // pronounce word from currentWords
+    const clickedWord = currentWords[index];
+    speakText(clickedWord);
+    // place mark
+    tttBoardState[index] = { word: clickedWord, playerMark: currentPlayer };
+    // check win or draw
+    if (checkWin(currentPlayer)) {
+      gameActive = false;
+      document.getElementById("tttWinnerMsg").innerHTML = `🏆 PLAYER ${currentPlayer} WINS! 🎉`;
+      speakText(`Player ${currentPlayer} wins!`);
+      renderTicTacToe();
+      return;
+    }
+    if (tttBoardState.every(cell => cell !== null)) {
+      gameActive = false;
+      document.getElementById("tttWinnerMsg").innerHTML = `🤝 DRAW! Great learning!`;
+      speakText("Draw! Great game");
+      renderTicTacToe();
+      return;
+    }
+    // switch player
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    document.getElementById("tttWinnerMsg").innerHTML = `➡️ Player ${currentPlayer}'s turn`;
+    renderTicTacToe();
+  }
+
+  function checkWin(player) {
+    const winPatterns = [
+      [0,1,2], [3,4,5], [6,7,8],
+      [0,3,6], [1,4,7], [2,5,8],
+      [0,4,8], [2,4,6]
+    ];
+    return winPatterns.some(pattern => {
+      return pattern.every(idx => tttBoardState[idx] && tttBoardState[idx].playerMark === player);
+    });
+  }
+
+  function resetTicTacGame() {
+    // keep same random words? we just reset board state with same words?
+    tttBoardState = Array(9).fill(null);
+    currentPlayer = "X";
+    gameActive = true;
+    document.getElementById("tttWinnerMsg").innerHTML = "🔄 Game reset! X starts again";
+    renderTicTacToe();
+  }
+
+  function newTicTacWords() {
+    // pick fresh 9 unique words (ensuring all words appear over time)
+    currentWords = getRandomUniqueWords(9);
+    tttBoardState = Array(9).fill(null);
+    currentPlayer = "X";
+    gameActive = true;
+    document.getElementById("tttWinnerMsg").innerHTML = "✨ New vocabulary set! X starts";
+    renderTicTacToe();
+  }
+
+  document.getElementById("newTicTacBtn").addEventListener("click", newTicTacWords);
+  document.getElementById("resetTttGameBtn").addEventListener("click", resetTicTacGame);
+  initTicTacBoard();
+
+  // Optional: little helper to ensure speech synthesis doesn't queue too aggressively on mobile
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.onvoiceschanged = () => {};
+  }
+
+  // small additional: each memory card already has speak + tic tac toe speak on click; 
+  // flipping card section includes pronunciation button and flip. All 45 terms (words + sentences) included.
+  // also we guarantee memory game includes every term twice, tic tac toe introduces them gradually, flip cards cycle all.
+  console.log("All words included: ", MASTER_TERMS.length);
+  // also ensure the 'run, funny puppy' etc all present
+</script>
+</body>
+</html>
